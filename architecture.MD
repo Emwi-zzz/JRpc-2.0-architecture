@@ -188,10 +188,29 @@ Instead of manual handling, we can provide a **Batch Scope** (DSL) for the clien
 **Logic:**
 
 1. We call `client.batch { ... }`.
-2. Inside this block, instead of calling `send()` immediately, the protocol collects the requests into a list.
+2. Inside this block, instead of calling `send()` immediately, the endpoint collects the requests into a list.
 3. At the end of the block, it creates a `JsonRpcBatch` object containing all messages.
 4. It sends the batch as a JSON Array.
 5. When the response (JSON Array) comes back, the endpoint processes them and matches them to the calls by `id`.
+
+**Sample:**
+
+```kotlin
+client.batch {
+    val id = 123
+    val a = async { service.getName(id) }
+    val b = async { service.getAge(id) }
+}
+```
+
+So we have to implement
+`suspend fun <R> RpcClient.batch(block: suspend CoroutineScope.() -> R): R`
+
+We should use `coroutineContext` to say that we want our function to be on specific batch
+
+And then check if specific context exist with the EndPoint
+
+At the end of `RpcClient.batch()` we have to say to our endpoind to send data
 
 ## 10. Error Handling
 
